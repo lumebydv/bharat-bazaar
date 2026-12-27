@@ -1,0 +1,1 @@
+(async () => { const { p, end } = await require('./shot.cjs').open({ viewport: { width: 1200, height: 630 } }); await p.evaluate(() => { for (let i = 0; i < 60; i++) __bb.frame(33, false); __bb.frame(8); }); await p.waitForTimeout(700); await p.screenshot({ path: 'public/thumb.jpg', type: 'jpeg', quality: 88 }); await end(); })();
