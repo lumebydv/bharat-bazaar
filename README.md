@@ -1,16 +1,15 @@
 # Bharat Bazaar
 
-A business simulation of the Indian economy, inspired by games like Sim Companies. 114 goods, 52 building types, one company: yours.
+A business simulation of the Indian economy. You start with one farm and one shop. Ninety rival companies already own farms, factories, mines and stores, and everything they make, buy and sell sets the prices.
 
-`npm install`, then `npm start` and open http://localhost:5173. `npm run build` writes the finished game to `dist/`.
+- `src/world.js`: the rival economy. Production, demand, stocks, prices, investment. No drawing.
+- `src/engine.js`: your company. Exchange, contracts, construction, research, boardroom, bonds, shares, statements. No drawing.
+- `src/data.js`, `src/story.js`: 122 goods, 56 buildings, headlines, tenders, assistant questions, goals.
+- `src/ui.js`, `src/pages/`, `src/parts.js`: the interface and its charts.
+- `src/town.js`, `src/kit.js`: the 3D town. `src/sound.js`: sound effects. There is no music.
 
-| File | What it does |
-|---|---|
-| `src/data.js` | Goods, recipes, buildings, rival companies, news events |
-| `src/engine.js` | The whole economy, with no drawing in it: prices, production, stores, research, contracts, bonds, accounts |
-| `src/town.js` | The 3D town and its building models |
-| `src/icons.js` | The icon for every good |
-| `src/ui.js`, `src/main.js` | Pages, clock, saving, touch |
-| `src/kit.js`, `src/core.js`, `src/sound.js` | Renderer, maths and synthesised sound |
+`npm install`, then `npm start` to play at http://localhost:5173 or `npm run build` for `dist/`.
 
-Recipes are cost shares, so changing a price keeps the economy balanced. `node test/engine.mjs 200` plays 200 days and checks that every day's profit statement matches the change in company value.
+Checks: `node test/world.mjs` (prices stay sane), `node test/shock.mjs` (events move prices), `node test/books.mjs` (a random player using every feature, books checked nightly), `node test/engine.mjs` (pacing), `node test/styles.mjs` (strategies compared), `node test/balance.mjs` and `special.mjs` (what each building earns). With Chrome: `touch.cjs`, `save.cjs`, `quiet.cjs`, `first.cjs`, `mid.cjs`.
+
+All companies are invented. Prices start from typical Indian wholesale prices and are not live quotes.
