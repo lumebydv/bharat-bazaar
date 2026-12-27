@@ -57,7 +57,7 @@ export const RIVALS = [['Sahyadri Agro', 'A'], ['Kaveri Foods', 'A'], ['Doab Mil
 export const FIRST = ['Aditi', 'Rohan', 'Meera', 'Vikram', 'Farah', 'Karan', 'Lakshmi', 'Arjun', 'Zoya', 'Harpreet', 'Nandini', 'Joseph', 'Ishita', 'Rahul', 'Tenzin', 'Kavya', 'Imran', 'Sneha', 'Dev', 'Ritu'], LAST = ['Menon', 'Shah', 'Iyer', 'Kapoor', 'Ali', 'Gill', 'Reddy', 'Bose', 'Khan', 'Rao', 'D’Mello', 'Joshi', 'Nair', 'Sinha', 'Bhatt', 'Das', 'Kulkarni', 'Pillai'];
 
 BLD.solar.makes.push('power');
-const PL = { loaf: 'loaves', box: 'boxes' }, SAME = ['kg', 'L', 'm', 'g', 'kL', 'kWh', 'sq m', 'sq ft'];
+const PL = { loaf: 'loaves', box: 'boxes' }, SAME = ['kg', 'L', 'm', 'g', 'kL', 'kWh', 'sq m', 'sq ft', 'cu m'];
 // "350 sarees", "1,900 kg of wheat", "12 loaves of bread"
 export const unit = (r, n) => { const u = RES[r].u; return SAME.includes(u) || n === 1 ? u : PL[u] || u + 's'; };
 export const amount = (r, n, f) => { const x = RES[r], nm = x.n.toLowerCase(); return ['piece', 'car', 'tractor', 'truck', 'drone', 'engine', 'satellite', 'unit'].includes(x.u) || nm.startsWith(x.u) ? `${f(n)} ${nm}` : `${f(n)} ${unit(r, n)} of ${nm}`; };
