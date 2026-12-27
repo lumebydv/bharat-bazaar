@@ -28,9 +28,9 @@ export class Sound {
     this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .5; this.rev.connect(rg); rg.connect(this.master);
     const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; this.noise = nb;
     const pb = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), pd = pb.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < pd.length; i++) { const w = Math.random() * 2 - 1; b0 = .997 * b0 + w * .029; b1 = .985 * b1 + w * .032; b2 = .95 * b2 + w * .048; pd[i] = (b0 + b1 + b2 + w * .02) * 1.6; } this.pink = pb;
-    this.plucks = {}; this.apply(); this.next = c.currentTime + .1; this.timer = setInterval(() => this.schedule(), 40); this.street();
+    this.plucks = {}; this.apply(); this.next = c.currentTime + .1; 
   }
-  apply() { if (!this.ctx) return; const t = this.ctx.currentTime, p = this.prefs; this.sfx.gain.setTargetAtTime(p.sound ? 1.25 : 0, t, .05); this.amb.gain.setTargetAtTime(p.sound ? .06 : 0, t, .3); this.mus.gain.setTargetAtTime(p.music ? .7 : 0, t, .2); }
+  apply() { if (!this.ctx) return; const t = this.ctx.currentTime, p = this.prefs; this.sfx.gain.setTargetAtTime(p.sound ? 1.25 : 0, t, .05); this.amb.gain.setTargetAtTime(p.sound ? .06 : 0, t, .3); this.mus.gain.value = 0; }
   pause(on) { if (this.ctx) on ? this.ctx.suspend() : this.ctx.resume(); }
   // ---- building blocks
   env(g, t, a, peak, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
