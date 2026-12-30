@@ -1,13 +1,13 @@
 // Your boardroom, the rival companies, and the news.
 import { clamp } from '../core.js';
-import { RES, BLD, PHASE, ROLE, RATINGS, unit, amount } from '../data.js';
+import { RES, BLD, PHASE, ROLE, RATINGS, unit, amount, lname } from '../data.js';
 import { rs, fmt, dateOf, dstr, need, slotsAt, SK, ROLES, RID } from '../engine.js';
 import { ACH } from '../story.js';
 import { icon } from '../icons.js';
 import { SECT, inSect } from './trade.js';
 import { esc, pct, hrs, low, tone, when, seg, rng, num, kv, fig, figs, bar, sw, row, btn, goods, table, many, badge, bicon, face, line, spark, heat } from '../parts.js';
 
-const SKN = Object.fromEntries(Object.values(ROLE).map((r) => [r.k, r.sk])), th = (c) => [...new Set((c.th || c.b.map((x) => x[0])).map((t) => BLD[t].n.toLowerCase()))].slice(0, 3).join(', ');
+const SKN = Object.fromEntries(Object.values(ROLE).map((r) => [r.k, r.sk])), th = (c) => [...new Set((c.th || c.b.map((x) => x[0])).map((t) => lname(t)))].slice(0, 3).join(', ');
 export const people = {
   p_team() { const S = this.S, t = this.f.ht || 'board'; return { h: 'Team', s: { board: 'Four chiefs, up to three more on staff, and their apprentices.', rep: 'What your chiefs have noticed.', aw: 'Certificates and awards.', set: '' }[t], k: t, t: seg('ht', [['board', 'Boardroom'], ['rep', 'Reports'], ['aw', 'Awards'], ['set', 'Settings']], t), b: this['h_' + t]() }; },
   h_board() {

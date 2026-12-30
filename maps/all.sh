@@ -1,0 +1,1 @@
+cd /home/claude/geo; L=$(ls raw/*.pkl | grep -v "/_" | xargs -n1 basename | sed 's/.pkl//'); A=$(echo "$L" | awk 'NR%2' | tr '\n' ',' | sed 's/,$//'); B=$(echo "$L" | awk 'NR%2==0' | tr '\n' ',' | sed 's/,$//'); python3 build.py $A > b1.log 2>&1 & python3 /home/claude/geo/build.py $B > /home/claude/geo/b2.log 2>&1; wait

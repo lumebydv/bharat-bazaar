@@ -1,0 +1,1 @@
+import { play } from './bot.mjs'; import { RES, BLD, TIER } from '../src/data.js'; import { slotsAt, homesAt, queueCap } from '../src/engine.js'; window.BOT = { play, X: { RES, BLD, TIER, slotsAt, homesAt, queueCap } };

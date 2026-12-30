@@ -72,3 +72,29 @@ export const PATENTS = [0, 12, 50, 400, 1500, 3500, 6000, 6000, 6000, 6000, 6000
 export const RATINGS = ['AAA', 'AA+', 'AA', 'AA−', 'A+', 'A', 'A−', 'BBB+', 'BBB', 'BBB−', 'BB+', 'BB', 'BB−', 'B+', 'B', 'B−', 'C', 'D'];
 export const ROLE = { coo: { n: 'Chief operations officer', s: 'COO', k: 'mgmt', sk: 'Management', d: 'Lowers administration overhead on every wage you pay.' }, cfo: { n: 'Chief financial officer', s: 'CFO', k: 'acct', sk: 'Accounting', d: 'Raises the cash you can hold before the finance fee.' }, cmo: { n: 'Chief marketing officer', s: 'CMO', k: 'comm', sk: 'Communication', d: 'Stores sell faster and restaurants rate higher.' }, cto: { n: 'Chief technology officer', s: 'CTO', k: 'sci', sk: 'Science', d: 'More research points become patents, and labs work faster.' } };
 export const DEMAND = [['Extreme', .5, 3], ['Very high', .72, 4], ['High', .9, 5], ['Normal', 1.12, 6], ['Low', 1.35, 7], ['Very low', 1.65, 8], ['Almost none', 9, 10]];
+
+// ---- places to rent out. units and rent are for one level; the rent is what a decent address earns in a day.
+// want: how strongly tenants care about footfall, road access, greenery, the metro, homes nearby, jobs nearby, shops nearby, schools nearby, quiet
+const T = (id, n, tier, lvl, look, d, units, un, rent, want, o = {}) => { B(id, n, 'rent', tier, lvl, look, d); BLD[id].rent = { units, un, rent, want, up: .28, ...o }; };
+T('pg', 'PG hostel', 1, 2, 'pg', 'Beds for students and new recruits.', 40, 'bed', 360, { m: .16, j: .12, s: .06, q: .05 });
+T('market', 'Shop row', 2, 3, 'market', 'Ten small shops let to traders.', 10, 'shop', 2200, { f: .26, h: .12 });
+T('flats', 'Apartment block', 2, 4, 'flats', 'Two and three bedroom flats for families.', 28, 'flat', 725, { m: .14, g: .1, s: .06, e: .06, q: .16 });
+T('parking', 'Multi-level parking', 2, 5, 'parking', 'Shoppers and office staff pay by the hour.', 120, 'space', 175, { f: .24, j: .1 }, { up: .24 });
+T('godown', 'Warehouse park', 2, 6, 'godown', 'Storage bays for traders and online sellers.', 12, 'bay', 1750, { a: .28 }, { up: .22 });
+T('ev', 'EV charging hub', 2, 7, 'ev', 'Fast chargers under a solar roof.', 8, 'charger', 2700, { a: .18, f: .1, j: .06 });
+T('villas', 'Row houses', 3, 8, 'villas', 'Quiet homes with a gate and a garden.', 8, 'house', 4000, { g: .24, q: .24, e: .06 }, { up: .24 });
+T('school', 'School', 3, 9, 'school', 'Fees come in every month, whatever the economy does.', 400, 'pupil', 84, { h: .26, g: .08, q: .1 }, { up: .34, calm: 1 });
+T('offices', 'Office block', 3, 10, 'offices', 'Floors let to companies.', 20, 'office', 1680, { m: .18, a: .08, f: .08 }, { swing: 1.5 });
+T('banquet', 'Banquet hall', 3, 11, 'banquet', 'Lawns for weddings. Full in winter, empty in the rains.', 2, 'lawn', 17500, { a: .12, h: .12, g: .08 }, { season: [1.35, 1.45, 1.1, 1, 1.05, .9, .55, .5, .6, .85, 1.5, 1.5] });
+T('cinema', 'Multiplex', 4, 12, 'cinema', 'Six screens and a great deal of popcorn.', 600, 'seat', 87, { f: .24, h: .1 }, { swing: 1.3 });
+T('hotel', 'Hotel', 4, 13, 'hotel', 'Business travellers in the week, families at the weekend.', 16, 'room', 3250, { f: .16, m: .1, a: .08, g: .05 }, { swing: 1.4, season: [1.15, 1.1, 1.05, .95, .9, .85, .85, .9, .95, 1.1, 1.15, 1.2] });
+T('hospital', 'Hospital', 4, 14, 'hospital', 'Always needed. Costly to run well.', 30, 'bed', 1750, { a: .14, h: .16, q: .05 }, { up: .34, calm: 1 });
+T('mallr', 'Shopping mall', 5, 15, 'mallr', 'Forty-five shops, one food court. Draws people to the whole street.', 45, 'shop', 1935, { f: .22, m: .12, h: .1 }, { swing: 1.3 });
+T('itpark', 'IT park', 5, 16, 'itpark', 'Desks for software companies, by the hundred.', 250, 'desk', 350, { m: .16, a: .14, g: .06, h: .05 }, { swing: 1.3 });
+T('tower', 'High-rise society', 5, 17, 'tower', 'Two towers, a gym and a pool.', 60, 'flat', 1450, { g: .12, m: .16, q: .16, e: .06, s: .05 });
+export const WANT = { f: 'footfall', a: 'main roads', g: 'greenery', m: 'a metro station', h: 'homes nearby', j: 'offices nearby', s: 'shops nearby', e: 'a school nearby', q: 'peace and quiet' };
+// how a building affects the ones around it
+export const SMOKE = { power: 3, chem: 3, refinery: 3, kiln: 2.5, metal: 2.5, mine: 2.2, deep: 2.2, oilfield: 2, shoes: 1.6, dairy: 1.2, contract: 1.2, sugar: 1.2, parts: 1, auto: 1, truck: 1, timber: .8, textile: .8, food: .5, flour: .5, godown: .6, drinks: .5, creamery: .5, garment: .4, home: .8 };
+export const HOMES = { pg: 1, flats: 1.2, villas: .6, tower: 2.2 }, JOBS = { offices: 1.4, itpark: 2.4, hospital: .8, mallr: .8, soft: .8, bank: .5, export: .5, labT: .5, labS: .5, hotel: .5 }, DRAW = { mallr: 1.6, cinema: 1.2, hotel: .5, market: .6, parking: .5, ev: .3, banquet: .3 };
+// building names inside a sentence
+export const lname = (t) => /^[A-Z]{2}/.test(BLD[t].n) ? BLD[t].n : BLD[t].n.toLowerCase();
