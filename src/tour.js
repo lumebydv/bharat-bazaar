@@ -26,7 +26,7 @@ const TOURS = {
     { t: 'That is the whole game', b: 'Make, sell, build, and do it better than ninety rivals. Prices move, seasons turn, and the good corners get taken. The Guide has pictures of how it all fits together.', next: 'Start playing', alt: ['Open the guide', () => { E.ui.f.gt = 'start'; E.ui.go('guide'); }], act: () => { E.setSpeed(1); E.ui.clock(); } },
   ],
   five: (E) => [
-    { t: 'A city you can believe', b: `Walls, trees and streets are photographed, and lit by the sun of the hour. Move in close, then turn it.${HAND}`, next: 'Next', act: () => { E.ui.close(); E.home(0); } },
+    { t: 'A city you can believe', b: `Walls, trees and streets are modelled from life and lit by the sun of the hour. Move in close, then turn it.${HAND}`, next: 'Next', act: () => { E.ui.close(); E.home(0); } },
     { el: () => q('#mc [data-a=sat]'), b: 'Look straight down, like a satellite picture with names. Tap it again to come back to the street.', next: 'Next' },
     { el: () => q('#mc [data-a=bare]'), b: 'This clears everything off the screen, so you can just look.', next: 'Next' },
     { el: () => q('#mc .bb'), b: 'Twelve new businesses sell their time: tea stall, salon, gym, coaching centre and more. They are under Services.', next: 'Next' },
@@ -34,7 +34,7 @@ const TOURS = {
   ],
   mayor: (E) => { const v = () => E.g.mayor(); let n = 0; return [
     { t: `${Math.round(E.g.facts().P / 1000)},000 neighbours`, b: 'You run the Nagar Nigam now: roads, water, street lights, clinics, and a treasury to pay for them. The orange pins are people who are waiting for you.', next: 'Let us begin', act: () => { E.setSpeed(0); E.ui.clock(); E.ui.close(); const c = E.S.city, x = v().q[0]; if (x) { const P = E.g.askPos(c, x); E.town.fly(P[0], P[1], 34, .5); } } },
-    { el: () => [...document.querySelectorAll('.pn:not(.wk)')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.left > 90 && r.right < innerWidth - 90 && r.top > 90 && r.bottom < innerHeight - 60; }), b: 'Tap this pin and hear what they want.', wait: () => E.ui.p === 'req', act: () => { n = v().st.fix; } },
+    { el: () => [...document.querySelectorAll('.mpin:not(.wk)')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.left > 90 && r.right < innerWidth - 90 && r.top > 90 && r.bottom < innerHeight - 60; }), b: 'Tap this pin and hear what they want.', wait: () => E.ui.p === 'req', act: () => { n = v().st.fix; } },
     { el: () => q('#page .opts'), b: 'Every answer costs money, time or goodwill. Choose one, and watch the street afterwards.', wait: () => E.ui.p !== 'req' || v().st.fix > n, act: () => { n = v().st.fix; } },
     { el: () => q('#mc [data-a=layers]'), b: 'Colour the map by traffic, water, clean streets or approval. These are the roads at this hour: green moves, red is stuck.', next: 'Next', act: () => { E.ui.close(); E.ui.setLayer('jam'); const D = E.g.facts().D, w = D.worst[0]; E.town.fly(w.x, w.z, 70, .5); } },
     { el: () => q('#page .picks'), b: 'This is one of the worst crossings. Choose a change, and it is tried on tonight’s traffic before you spend a rupee. Roads work the same way: tap any of them.', next: 'Next', act: () => { const w = E.g.facts().D.worst[0]; E.ui.trail = []; E.ui.act('jn', { k: w.i }); setTimeout(() => { const c = q('#page .picks'); if (c) c.scrollIntoView({ block: 'center' }); }, 250); } },
