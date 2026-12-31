@@ -10,6 +10,7 @@ const SPEED = [52, 44, 36, 31, 27, 20, 14], CAP = [1050, 900, 780, 700, 620, 420
 // how busy the roads are through the day, against the evening rush
 const DAY = [.10, .07, .05, .05, .08, .20, .42, .68, .92, 1, .88, .78, .74, .72, .70, .74, .84, .97, 1.04, .98, .80, .58, .36, .20]; export const rush = (h) => { const a = Math.floor(h) % 24, f = h - Math.floor(h); return DAY[a] * (1 - f) + DAY[(a + 1) % 24] * f; };
 
+const LOCAL = [420, 300, 210, 130, 70, 26, 8];                                                    // what moves on every road, even when nobody passes through
 export class Roads {
   constructor(m) {
     this.m = m; const o = shapes(m.j), H = m.half, key = (p) => Math.round(p[0] * 28) * 100003 + Math.round(p[1] * 28), use = new Map(), all = [...o.roads.filter((r) => r.c <= 6).map((r) => ({ ...r, up: 0 })), ...o.decks.map((d) => ({ ...d, up: 1, n: -1 }))];
@@ -26,6 +27,8 @@ export class Roads {
     this.n = N.length; this.e = S.length; this.lanes = S.map((s) => clamp(Math.round(s.w * 14 / 3.3), 1, 10)); this.build();
     // where trips begin and end: the nearest street to each neighbourhood's middle, and the big roads that leave the map
     const F = net(m); this.L = F.L; this.home = F.L.map((b) => this.close(b.x, b.z, 5)); this.gates = N.filter((n) => n.edge && n.c <= 3).sort((a, b) => a.c - b.c).filter((n, i, l) => !l.slice(0, i).some((q) => Math.hypot(q.x - n.x, q.z - n.z) < 5)).slice(0, 18).map((n) => ({ n: n.i, w: [1150, 950, 700, 420][n.c] }));
+    // the two halves of a divided road share their traffic: the map does not say which way each one runs
+    this.pair = new Int32Array(this.e).fill(-1); const mids = S.filter((s) => s.c <= 3 && !s.up && s.L > 1).map((s) => { const a = s.p[0], b = s.p[s.p.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = this.mid(s); return { s, x: m[0], z: m[1], dx: (b[0] - a[0]) / l, dz: (b[1] - a[1]) / l }; }); for (const a of mids) { let d = 2.6; for (const b of mids) { if (a === b || Math.abs(a.s.c - b.s.c) > 1) continue; const vx = b.x - a.x, vz = b.z - a.z, al = Math.abs(vx * a.dx + vz * a.dz), ac = Math.abs(vz * a.dx - vx * a.dz); if (ac < .35 || ac > d || al > (a.s.L + b.s.L) / 2 || Math.abs(a.dx * b.dx + a.dz * b.dz) < .94) continue; d = ac; this.pair[a.s.i] = b.s.i; } }
     this.vol = new Float32Array(this.e); this.use = null; this.plan = null;
   }
   // a flat list of who is next to whom, quick to walk through
@@ -55,7 +58,7 @@ export class Roads {
   step(k = 4) {
     const p = this.pl; if (!p) return true; const H = this.home, G = this.gates, all = H.length + G.length, F = [.3, .24, .2, .15, .11]; while (k-- > 0) {
       const g = p.k - H.length, s = g < 0 ? H[p.k] : G[g].n, T = (g < 0 ? p.out[p.k] : G[g].w * p.through) * F[p.r]; if (T > .5) { const m = this.walk(s), d = this.d, load = this.ld || (this.ld = new Float64Array(this.n)); load.fill(0); const w = [], b = g < 0 ? .20 : .06; let sum = 0; for (let i = 0; i < H.length; i++) { const v = H[i] === s || d[H[i]] > 1e8 ? 0 : p.pull[i] * Math.exp(-b * d[H[i]]); w.push(v); sum += v; } let gs = 0; const gw = G.map((q) => { const v = q.n === s || d[q.n] > 1e8 ? 0 : q.w * Math.exp(-.035 * d[q.n]); gs += v; return v; }); const go = g < 0 ? .30 : .62; for (let i = 0; i < H.length; i++) if (w[i]) load[H[i]] += T * (1 - go) * w[i] / sum; for (let i = 0; i < G.length; i++) if (gw[i]) load[G[i].n] += T * go * gw[i] / gs; for (let i = m - 1; i > 0; i--) { const u = this.seq[i], v = load[u]; if (!v) continue; const e = this.via[u]; this.nv[e] += v; const q = this.segs[e], a = q.a === u ? q.b : q.a; load[a] += v; if (this.at[u] >= 0 && this.at[a] !== this.at[u]) this.nj[this.at[u]] += v; } }
-      if (++p.k >= all) { p.k = 0; const f = F.slice(0, ++p.r).reduce((a, x) => a + x, 0); if (p.r >= F.length) { this.vol = this.nv; this.xv = this.nj; this.pl = null; this.sum(); return true; } for (let i = 0; i < this.e; i++) this.tt[i] = this.time(i, this.nv[i] / f); for (let i = 0; i < this.jw.length; i++) this.jw[i] = this.wait(i, this.nj[i] / f); }
+      if (++p.k >= all) { p.k = 0; const o = this.nv.slice(); for (let i = 0; i < this.e; i++) if (this.pair[i] >= 0) this.nv[i] = (o[i] + o[this.pair[i]]) / 2; const f = F.slice(0, ++p.r).reduce((a, x) => a + x, 0); if (p.r >= F.length) { for (const s of this.segs) this.nv[s.i] = Math.max(this.nv[s.i], this.cap[s.i] > 1e6 ? 0 : LOCAL[s.c]); this.vol = this.nv; this.xv = this.nj; this.pl = null; this.sum(); return true; } for (let i = 0; i < this.e; i++) this.tt[i] = this.time(i, this.nv[i] / f); for (let i = 0; i < this.jw.length; i++) this.jw[i] = this.wait(i, this.nj[i] / f); }
     } return false;
   }
   all(out, pull, t) { this.begin(out, pull, t); while (!this.step(50)); return this; }

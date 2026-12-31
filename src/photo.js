@@ -43,7 +43,7 @@ export function real(m, o = {}) {
     const L = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= sunK * cloudAt(vWp);');
     s.fragmentShader = `${GLSL}${o.pars || ''}varying vec3 vWp;\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\nfloat ao = 1., sunK = 1., mirror = 0.; vec3 glow = vec3(0.), Nw = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)), Vw = normalize(cameraPosition - vWp);\n#ifdef DOUBLE_SIDED\nif (!gl_FrontFacing) Nw = -Nw;\n#endif\n${o.color || ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough || ''}`)
-      .replace('#include <lights_fragment_begin>', `${L}\n irradiance = around(vWp, Nw, ao);\n { vec3 Rw = reflect(-Vw, Nw); Rw.y = abs(Rw.y); float up = openAt(vWp); if (mirror > .01) { float F = .045 + .955 * pow(1. - max(dot(Nw, Vw), 0.), 5.); totalEmissiveRadiance += skyAt(Rw) * F * mirror * (.35 + .65 * up); } totalEmissiveRadiance += glow; }`)
+      .replace('#include <lights_fragment_begin>', `${L}\n irradiance = around(vWp, Nw, ao);\n { vec3 Rw = reflect(-Vw, Nw); Rw.y = abs(Rw.y); float up = openAt(vWp); if (mirror > .01) { float F = .045 + .955 * pow(1. - max(dot(Nw, Vw), 0.), 5.); totalEmissiveRadiance += min(skyAt(Rw), vec3(7.)) * F * mirror * (.35 + .65 * up); } totalEmissiveRadiance += glow; }`)
       .replace('#include <opaque_fragment>', 'outgoingLight = airTo(outgoingLight, vWp);\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => o.key || (o.color || '').length + (o.pars || '').length + '' + (o.vmain || '').length; return m;
 }

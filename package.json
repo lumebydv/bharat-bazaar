@@ -1,14 +1,14 @@
 {
   "name": "bharat-bazaar",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "A business simulation of the Indian economy",
+  "description": "A business and city simulation on real Indian streets",
   "scripts": {
     "build": "node build.mjs",
     "start": "node build.mjs --serve",
     "app": "node build.mjs --app",
     "apk": "npm run app && cd android && gradle assembleRelease",
-    "test": "npm run build && node test/names.mjs && node test/engine.mjs"
+    "test": "npm run build && node test/names.mjs && node test/civic.mjs noida 45 && node test/engine.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"
