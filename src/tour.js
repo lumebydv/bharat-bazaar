@@ -1,6 +1,7 @@
 // The walkthrough: a light on the thing to tap, one sentence about it, and the game waits until you have done it.
 import { $, clamp } from './core.js';
 import { ZONES, CITY } from './cities.js';
+import { BLD } from './data.js';
 import { I } from './parts.js';
 
 const q = (s) => document.querySelector(s), key = `<div class="zk">${ZONES.map((z) => `<span><i style="background:${z[2]}"></i>${z[0]}</span>`).join('')}</div>`;
@@ -24,6 +25,14 @@ const TOURS = {
     { el: () => $('goal'), b: 'Lost? This card always has the next thing to do. Tap it and it takes you there.', next: 'Next', act: () => { E.ui.close(); E.home(0); } },
     { t: 'That is the whole game', b: 'Make, sell, build, and do it better than ninety rivals. Prices move, seasons turn, and the good corners get taken. The Guide has pictures of how it all fits together.', next: 'Start playing', alt: ['Open the guide', () => { E.ui.f.gt = 'start'; E.ui.go('guide'); }], act: () => { E.setSpeed(1); E.ui.clock(); } },
   ],
+  four: (E) => { const g = E.g, shop = E.S.b.find((b) => b.c === E.S.city && ['shop', 'rest'].includes(BLD[b.t].kind)), page = (n, o, set = {}) => () => { Object.assign(E.ui.f, set); if (E.ui.p !== n) E.ui.go(n, o || {}); else E.ui.draw(); }, L = [
+    { t: 'The city now thinks', b: 'People choose where to shop. Rivals plan ahead. The economy runs itself. Here is where to see it.', next: 'Show me', act: () => { E.ui.close(); E.home(0); } },
+    { el: () => q('#mc [data-a=layers]'), b: 'People on their way to work and to the shops fill real roads. Choose People on the move here to see where they go. Zoom in close and you can tap someone.', next: 'Next' }];
+    if (shop) L.push({ el: () => q('#page .why'), b: 'Every shop has a Customers page. The bars say what brings people in and what keeps them away. The map shows where they live.', next: 'Next', act: () => { E.ui.trail = []; E.ui.act('bld', { k: shop.id }); setTimeout(() => { E.ui.f.tab = 'folk'; E.ui.draw(); }, 60); } });
+    L.push({ el: () => q('#page .ln'), b: 'Five local firms run most shops here. They try moves in their heads before making them, and they learn how you react. Tap one later to see what it is thinking.', next: 'Next', act: () => { E.ui.close(); page('cos', { who: null }, { ct: 'five' })(); } },
+      { el: () => q('#page .nums'), b: 'Spending, inflation and the Reserve Bank’s rate, with what is due next. Loans and building cost more when the rate goes up.', next: 'Next', act: () => { E.ui.close(); page('news', null, { nt: 'eco' })(); } },
+      { t: 'The strategy room', b: 'Wherever you see “Test it in the strategy room”, the game plays the next two weeks many times over, with and without your plan, and shows you how often it pays.', next: 'Next', act: () => { E.ui.close(); E.home(0); } },
+      { el: () => $('gear'), b: 'Volumes, music, graphics and your saved companies are in here.', next: 'Finish' }); return L; },
   new: (E) => [
     { t: `${CITY[E.S.city].city}, for real`, b: `Every road${E.town.city.stations.length ? ', block and metro line' : ' and block'} is where it should be. Red edges mark your plots.${HAND}`, next: 'Next', act: () => { E.ui.close(); E.home(0); } },
     { t: 'Coloured plots are for sale', b: `The colour is the district. Shops want busy streets, factories want big roads, farms want good soil.${key}`, next: 'Next', act: () => { const T = E.town; T.fly(T.x, T.z, 60, .4); } },

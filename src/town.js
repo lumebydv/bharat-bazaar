@@ -5,6 +5,7 @@ import { mesh, M, FX } from './kit.js';
 import { model, plain, scaffold } from './models.js';
 import { Ground, U } from './ground.js';
 import { ZONES } from './cities.js';
+import { Walkers, Glow } from './walkers.js';
 
 const FOV = 24, TAN = Math.tan(FOV / 2 * Math.PI / 180), SIDE = 36 / 14, C1 = new THREE.Color(), C2 = new THREE.Color(), D = new THREE.Object3D(), AZ = .567, NEAR = 9, FAR = 330;
 const angle = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -22,11 +23,16 @@ const bulkMat = () => { const m = new THREE.MeshStandardMaterial({ vertexColors:
 export class Town {
   constructor(env) {
     const S = this.scene = new THREE.Scene(); S.environment = env; S.environmentIntensity = .35; S.background = new THREE.Color(); S.fog = new THREE.Fog('#fff', 40, 78); this.cam = new THREE.PerspectiveCamera(FOV, 1, 1, 900); this.x = this.tx = this.z = this.tz = 0; this.d = this.td = 200; this.az = this.taz = AZ; this.t = 0; this.b = new Map(); this.v = new THREE.Vector3(); this.fx = new FX(S, 40); this.vx = this.vz = 0; this.slow = 1;
-    this.hemi = new THREE.HemisphereLight('#fff', '#9aa583', 1.2); this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -.0006; S.add(this.hemi, this.sun, this.sun.target); this.lit = new THREE.MeshBasicMaterial({ vertexColors: true }); this.sel = -1; this.selB = null; this.ground = new Ground(S); this.bulk = new Map(); this.bm = bulkMat(); this.dirty = true; this.sh = { x: 1e9, z: 0, s: 1, a: 0, t: 0 }; this.city = null; this.layer = null; this.cr = new THREE.Vector2(1, 0);
+    this.hemi = new THREE.HemisphereLight('#fff', '#9aa583', 1.2); this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -.0006; S.add(this.hemi, this.sun, this.sun.target); this.lit = new THREE.MeshBasicMaterial({ vertexColors: true }); this.sel = -1; this.selB = null; this.ground = new Ground(S); this.bulk = new Map(); this.bm = bulkMat(); this.dirty = true; this.sh = { x: 1e9, z: 0, s: 1, a: 0, t: 0 }; this.city = null; this.layer = null; this.cr = new THREE.Vector2(1, 0); this.walk = new Walkers(S); this.gl2 = new Glow(S); this.q = { shadow: 2, life: 1 };
   }
+  glow(o) { this.gl2.set(o); }
+  // the graphics settings
+  quality(c, lamps) { const n = [0, 1024, 2048, 4096][c.shadow], L = this.sun; this.q = c; this.ground.life = c.life; this.ground.dark = !lamps; this.ground.seen = null; const on = n > 0; if (L.castShadow !== on || (on && L.shadow.mapSize.x !== n)) { L.castShadow = on; if (on) L.shadow.mapSize.set(n, n); if (L.shadow.map) { L.shadow.map.dispose(); L.shadow.map = null; } } this.dirty = true; }
+  // the person under a finger
+  who(px, py, w, h) { if (this.R > 44) return null; let b = null, d = 24; for (const q of this.walk.w) { if (!q.p) continue; const p = this.px(q.px, .15, q.pz, w, h), e = Math.hypot(p.x - px, p.y - py); if (e < d) { d = e; b = q; } } return b; }
   async load(city, step) {
     for (const q of this.b.values()) { this.scene.remove(q.g); if (q.sc) this.scene.remove(q.sc); } this.b.clear(); for (const b of this.bulk.values()) { this.scene.remove(b.I); b.I.dispose(); } this.bulk.clear(); this.bsig = null; if (this.tiles) { this.scene.remove(this.tiles); this.tiles.geometry.dispose(); this.tiles.material.dispose(); this.tiles.dispose(); }
-    await this.ground.load(city, step); this.city = city; const n = city.plots.length, g = new THREE.PlaneGeometry(SIDE, SIDE).rotateX(-Math.PI / 2), I = this.tiles = new THREE.InstancedMesh(g, tileMat(), n); this.st = new Float32Array(n * 3); city.plots.forEach((p, i) => { D.position.set(p.x, .012, p.z); D.rotation.set(0, p.r, 0); D.scale.setScalar(1); D.updateMatrix(); I.setMatrixAt(i, D.matrix); I.setColorAt(i, C1.set('#dcd8c4')); this.st[i * 3 + 2] = i; }); g.setAttribute('aS', this.sa = new THREE.InstancedBufferAttribute(this.st, 3)); I.receiveShadow = true; I.frustumCulled = false; this.scene.add(I); this.ready = false; this.dirty = true;
+    await this.ground.load(city, step); this.city = city; const n = city.plots.length, g = new THREE.PlaneGeometry(SIDE, SIDE).rotateX(-Math.PI / 2), I = this.tiles = new THREE.InstancedMesh(g, tileMat(), n); this.st = new Float32Array(n * 3); city.plots.forEach((p, i) => { D.position.set(p.x, .012, p.z); D.rotation.set(0, p.r, 0); D.scale.setScalar(1); D.updateMatrix(); I.setMatrixAt(i, D.matrix); I.setColorAt(i, C1.set('#dcd8c4')); this.st[i * 3 + 2] = i; }); g.setAttribute('aS', this.sa = new THREE.InstancedBufferAttribute(this.st, 3)); I.receiveShadow = true; I.frustumCulled = false; this.scene.add(I); this.ready = false; this.dirty = true; this.walk.clear(); this.glow(null);
   }
   // S: the company. v: what stands where in this city, from the engine
   sync(S, v) {

@@ -24,7 +24,7 @@ export function create(name, city = 'noida') {
 }
 
 export class Game {
-  constructor(S) { this.S = S; this.R = rng((S.seed ^ ((S.h + 9999) * 7919)) >>> 0); this.w = new World(S.W, this.R); this.ev = []; }
+  constructor(S) { this.S = S; regoal(S); this.R = rng((S.seed ^ ((S.h + 9999) * 7919)) >>> 0); this.w = new World(S.W, this.R); this.ev = []; }
   emit(k, d) { if (this.ev.length < 160) this.ev.push({ k, ...d }); }
   say(t, b, tag = 'Market') { const S = this.S; S.news.unshift({ t, b, tag, h: S.h }); S.news.length = Math.min(S.news.length, 70); S.unread++; }
   notify(t, go, bad) { this.S.note.unshift({ h: this.S.h, t, go, bad }); this.S.note.length = Math.min(this.S.note.length, 40); this.S.nn = (this.S.nn || 0) + 1; if (bad) this.S.nb = (this.S.nb || 0) + 1; this.emit('note', { t, bad }); }
@@ -245,5 +245,7 @@ export class Game {
 }
 const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 for (const M of [landMethods, flowMethods, rivalMethods, economyMethods]) for (const k in M) { if (k in Game.prototype) throw new Error(`Two methods called ${k}`); Game.prototype[k] = M[k]; } Game.prototype.rs = rs;
+// goals added since a company was founded: it keeps the one it was working on
+function regoal(S) { if (S.gv === 2) return; if (S.v === VERSION && S.h > 7) { const old = GOALS.filter((g) => g[6] !== 2); S.goal = S.goal >= old.length ? GOALS.length : GOALS.indexOf(old[S.goal]); } if (S.v === VERSION) S.gv = 2; }
 // companies from before the real maps: keep everything, and find each building a plot
-export function moveIn(S, city) { const old = GOALS.filter((g) => !g[6]).map((g) => g[0]), at = old[S.goal]; S.goal = S.goal >= old.length ? GOALS.length : Math.max(0, GOALS.findIndex((g) => g[0] === (at === 'Fill five plots' ? 'Run five buildings' : at))); S.v = VERSION; const g = new Game(S); g.settle(city); return S; }
+export function moveIn(S, city) { const old = GOALS.filter((g) => !g[6]).map((g) => g[0]), at = old[S.goal]; S.goal = S.goal >= old.length ? GOALS.length : Math.max(0, GOALS.findIndex((g) => g[0] === (at === 'Fill five plots' ? 'Run five buildings' : at))); S.v = VERSION; S.gv = 2; const g = new Game(S); g.settle(city); return S; }

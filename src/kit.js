@@ -55,23 +55,17 @@ export class FX {
   }
 }
 
-// ---- renderer. The street is drawn small, blurred like a real lens, then the counter is drawn sharp on top
-const BLUR = `uniform sampler2D t; uniform vec2 px; uniform float r; varying vec2 u; void main(){ vec3 s=vec3(0.); float w=0.; for(int i=0;i<26;i++){ float k=float(i)+.5, d=sqrt(k/26.), a=k*2.39996; vec3 c=texture2D(t,u+vec2(cos(a),sin(a))*d*r*px).rgb; float l=1.+dot(c,vec3(.6)); s+=c*l; w+=l; } gl_FragColor=vec4(s/w,1.); }`;
-const FIN = `uniform sampler2D t; varying vec2 u; void main(){ gl_FragColor=vec4(texture2D(t,u).rgb,1.);
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`;
+// ---- renderer, and what each quality setting means
+export const GFX = { low: { dpr: 1, shadow: 0, life: .3, fps: 30 }, medium: { dpr: 1.35, shadow: 1, life: .6, fps: 60 }, high: { dpr: 2, shadow: 2, life: 1, fps: 60 }, ultra: { dpr: 3, shadow: 3, life: 1.6, fps: 120 }, auto: { dpr: 1.75, shadow: 2, life: 1, fps: 60 } };
 export class Gfx {
   constructor(canvas, prefs) {
     this.prefs = prefs; const gl = this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.autoClear = false;
     const pm = new THREE.PMREMGenerator(gl); this.env = pm.fromScene(new RoomEnvironment(), .03).texture; this.bg = new THREE.Scene(); this.fg = new THREE.Scene(); this.bg.environment = this.fg.environment = this.env; this.bg.environmentIntensity = .35; this.fg.environmentIntensity = .3; this.cam = new THREE.PerspectiveCamera(36, 1, .1, 90);
-    const mk = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); this.a = mk(); this.b = mk(); this.qs = new THREE.Scene(); this.qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); const vs = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', sm = (f, u) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
-    this.blur = sm(BLUR, { t: { value: null }, px: { value: new THREE.Vector2() }, r: { value: 9 } }); this.fin = sm(FIN, { t: { value: null } }); this.fin.toneMapped = true; this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.blur); this.q.frustumCulled = false; this.qs.add(this.q);
     this.scale = 1; this.ft = 16; this.resize(); addEventListener('resize', () => this.resize());
   }
-  resize() { const w = innerWidth, h = innerHeight; this.w = w; this.h = h; const q = { low: 1, auto: 1.75, high: 2 }[this.prefs.quality] || 1.75, d = Math.min(devicePixelRatio || 1, q) * this.scale; this.gl.setPixelRatio(d); this.gl.setSize(w, h, false); const bw = Math.round(Math.min(720, w * .5)), bh = Math.round(bw * h / w); this.a.setSize(bw, bh); this.b.setSize(bw, bh); this.blur.uniforms.px.value.set(1 / bw, 1 / bh); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.onresize && this.onresize(); }
-  adapt(ms) { if (this.prefs.quality !== 'auto') return; this.ft = damp(this.ft, clamp(ms, 4, 80), 1.2, ms / 1000); this.tk = (this.tk || 0) + 1; if (this.tk < 100) return; if (this.ft > 23 && this.scale > .55) { this.scale -= .12; this.tk = 0; this.resize(); } else if (this.ft < 17.2 && this.scale < 1) { this.scale = Math.min(1, this.scale + .06); this.tk = 40; this.resize(); } }
-  street(r = 9) { const gl = this.gl; gl.shadowMap.enabled = false; const tm = gl.toneMapping; gl.toneMapping = THREE.NoToneMapping; gl.setRenderTarget(this.a); gl.clear(); gl.render(this.bg, this.cam); this.q.material = this.blur; this.blur.uniforms.t.value = this.a.texture; this.blur.uniforms.r.value = r * this.a.width / 640; gl.setRenderTarget(this.b); gl.render(this.qs, this.qc); this.blur.uniforms.t.value = this.b.texture; this.blur.uniforms.r.value *= .34; gl.setRenderTarget(this.a); gl.render(this.qs, this.qc); gl.setRenderTarget(null); gl.toneMapping = tm; gl.shadowMap.enabled = true; gl.clear(); this.q.material = this.fin; this.fin.uniforms.t.value = this.a.texture; gl.render(this.qs, this.qc); gl.clearDepth(); }
-  draw(r) { this.street(r); this.gl.render(this.fg, this.cam); }
+  // what to draw with: a preset, your own mix, or automatic, which steps down until the picture runs smoothly
+  cfg() { const p = this.prefs, q = p.quality, P = GFX[q]; if (q === 'custom' && p.gfx) return p.gfx; if (P) return P; const l = this.lvl || 0; return { ...GFX.auto, dpr: GFX.auto.dpr * this.scale, shadow: l > 2 ? 0 : l > 0 ? 1 : 2, life: l > 1 ? .3 : l > 0 ? .6 : 1 }; }
+  resize() { const w = innerWidth, h = innerHeight; this.w = w; this.h = h; const d = Math.min(this.cfg().dpr, Math.max(1, devicePixelRatio || 1)); this.gl.setPixelRatio(d); this.gl.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.onresize && this.onresize(); }
+  adapt(ms) { if (this.prefs.quality !== 'auto') return; this.ft = damp(this.ft, clamp(ms, 4, 80), 1.2, ms / 1000); this.tk = (this.tk || 0) + 1; if (this.tk < 90) return; if (this.ft > 23) { this.tk = 0; if (this.scale > .7) this.scale -= .15; else if ((this.lvl || 0) < 3) { this.lvl = (this.lvl || 0) + 1; this.onlevel && this.onlevel(); } else if (this.scale > .5) this.scale -= .1; else return; this.resize(); } else if (this.ft < 17.2 && this.scale < 1 && !this.lvl) { this.scale = Math.min(1, this.scale + .06); this.tk = 30; this.resize(); } }
   sharp(scene, cam) { this.gl.clear(); this.gl.render(scene, cam); }
 }

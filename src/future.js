@@ -23,6 +23,6 @@ export class Futures {
     } return (this.k + this.h / (this.days * 24)) / (this.n * 2);
   }
   // the answer so far
-  result() { const m = Math.min(this.A.length, this.B.length); if (!m) return null; const d = Array.from({ length: m }, (_, i) => this.B[i].at(-1) - this.A[i].at(-1)).sort((a, b) => a - b), q = (l, u) => l[Math.min(l.length - 1, Math.max(0, Math.round((l.length - 1) * u)))], band = (X, u) => Array.from({ length: this.days + 1 }, (_, i) => q(X.map((y) => y[i]).sort((a, b) => a - b), u)); return { m, win: d.filter((x) => x > 0).length, mid: q(d, .5), lo: d[0], hi: d[d.length - 1], a: band(this.A.slice(0, m), .5), b: band(this.B.slice(0, m), .5), b0: band(this.B.slice(0, m), .1), b1: band(this.B.slice(0, m), .9) }; }
+  result() { const m = Math.min(this.A.length, this.B.length); if (!m) return null; const d = Array.from({ length: m }, (_, i) => this.B[i].at(-1) - this.A[i].at(-1)).sort((a, b) => a - b), q = (l, u) => l[Math.min(l.length - 1, Math.max(0, Math.round((l.length - 1) * u)))], X = Array.from({ length: m }, (_, i) => this.B[i].map((v, t) => v - this.A[i][t])), band = (u) => Array.from({ length: this.days + 1 }, (_, i) => q(X.map((y) => y[i]).sort((a, b) => a - b), u)); return { m, win: d.filter((x) => x > 0).length, mid: q(d, .5), lo: d[0], hi: d[d.length - 1], b: band(.5), b0: band(.1), b1: band(.9), end: q(this.A.map((y) => y.at(-1)).sort((a, b) => a - b), .5) }; }
 }
 void isShop;

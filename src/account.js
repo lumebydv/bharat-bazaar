@@ -1,0 +1,38 @@
+// Where your company is kept. Always on this device; also in your Claude account when the game runs inside Claude, or in your
+// own Google account when it runs as an app or on the web. With Google the save goes into a private folder of your Drive that
+// only this game can open. There is no server of ours in between.
+import { rs } from './engine.js';
+
+export const GOOGLE_ID = typeof __GOOGLE_ID__ === 'string' ? __GOOGLE_ID__ : '';           // the web client ID, set in config.json
+const SCOPE = 'https://www.googleapis.com/auth/drive.appdata', API = 'https://www.googleapis.com/', FILE = 'bharat-bazaar.json';
+export const app = () => window.BazaarApp || null, inClaude = () => !!(window.claude && window.claude.use);
+const script = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('offline')); document.head.append(s); });
+
+export class Google {
+  constructor(E) { this.E = E; this.tok = null; this.who = E.prefs.google || null; this.state = this.who ? 'idle' : 'out'; this.at = 0; }
+  get can() { return !!app() || !!GOOGLE_ID; }
+  // a key for the next hour. quiet: do not show anything if it needs the player
+  token(quiet) {
+    if (this.tok && this.exp > Date.now() + 60000) return Promise.resolve(this.tok); const got = (t, s = 3500) => { this.tok = t; this.exp = Date.now() + s * 1000; return t; };
+    if (app()) return new Promise((ok, no) => { window.__google = (t, err) => { window.__google = null; if (t) ok(got(t)); else no(new Error(err || 'cancelled')); }; app().signIn(!!quiet); });
+    if (!GOOGLE_ID) return Promise.reject(new Error('setup')); return (window.google && window.google.accounts ? Promise.resolve() : script('https://accounts.google.com/gsi/client')).then(() => new Promise((ok, no) => { const c = window.google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_ID, scope: SCOPE, callback: (r) => r.access_token ? ok(got(r.access_token, +r.expires_in || 3500)) : no(new Error(r.error || 'cancelled')), error_callback: (e) => no(new Error(e.type || 'cancelled')) }); c.requestAccessToken({ prompt: quiet ? 'none' : '' }); }));
+  }
+  async call(path, o = {}) { const r = await fetch(API + path, { ...o, headers: { Authorization: 'Bearer ' + this.tok, ...(o.headers || {}) } }); if (r.status === 401) this.tok = null; if (!r.ok) throw new Error('google ' + r.status); return r; }
+  async in(quiet) {
+    this.state = 'busy'; this.E.ui.draw(); try { await this.token(quiet); const u = (await (await this.call('drive/v3/about?fields=user(displayName,emailAddress)')).json()).user || {}; this.who = { n: u.displayName || 'You', m: u.emailAddress || '' }; this.E.prefs.google = this.who; this.E.savePrefs(); await this.find(); this.state = 'on'; this.err = null; } catch (e) { this.err = this.say(e); this.state = this.who && quiet ? 'idle' : 'out'; this.E.ui.draw(); throw e; } this.E.ui.draw(); return this.cloud;
+  }
+  say(e) { const m = String(e && e.message); return /setup|10:|DEVELOPER|invalid_client|origin_mismatch/i.test(m) ? 'Google sign-in is not switched on for this app yet. The maker has to register it with Google first.' : /offline|network|Failed to fetch|7:/i.test(m) ? 'No connection to Google right now. Your company is safe on this device.' : /popup|cancel|closed|denied|16:/i.test(m) ? 'Sign-in was cancelled.' : /google 40[13]/.test(m) ? 'Google did not allow saving to your Drive. Sign in again and tick the Drive box.' : 'Google sign-in did not work. Please try again.'; }
+  out() { const t = this.tok; if (t && window.google && window.google.accounts) try { window.google.accounts.oauth2.revoke(t); } catch (e) { /* already gone */ } if (app()) app().signOut(); this.tok = this.who = this.cloud = this.id = null; this.state = 'out'; delete this.E.prefs.google; this.E.savePrefs(); this.E.ui.draw(); }
+  async find() { const l = (await (await this.call(`drive/v3/files?spaces=appDataFolder&pageSize=5&orderBy=modifiedTime desc&fields=files(id,appProperties)&q=${encodeURIComponent(`name='${FILE}'`)}`)).json()).files || [], f = l[0]; this.id = f ? f.id : null; const p = f && f.appProperties; this.cloud = p ? { at: +p.at || 0, name: p.name || 'Company', level: +p.level || 1, value: +p.value || 0 } : null; return this.cloud; }
+  async pull() { await this.token(true); if (!this.id) await this.find(); if (!this.id) return null; const d = await (await this.call(`drive/v3/files/${this.id}?alt=media`)).json(); return JSON.parse(d.z ? await this.E.unzip(d.z) : d.json); }
+  async push(now) {
+    const E = this.E; if (this.state !== 'on' || this.busy || !E.live || (!now && Date.now() - this.at < 120000) || E.S.h === this.lh) return; this.busy = true; this.at = Date.now(); try { await this.token(true); const S = E.S, a = E.g.assets().eq, meta = { name: FILE, appProperties: { at: String(S.at), name: S.name.slice(0, 26), level: String(S.l), value: String(Math.round(a)) } }, body = JSON.stringify(window.CompressionStream ? { z: await E.zip(JSON.stringify(S)) } : { json: JSON.stringify(S) }); if (!this.id) meta.parents = ['appDataFolder']; const B = 'bazaar' + Math.random().toString(36).slice(2), r = await this.call(`upload/drive/v3/files${this.id ? '/' + this.id : ''}?uploadType=multipart&fields=id`, { method: this.id ? 'PATCH' : 'POST', headers: { 'Content-Type': `multipart/related; boundary=${B}` }, body: `--${B}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${B}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${B}--` }); this.id = (await r.json()).id; this.lh = S.h; this.saved = Date.now(); this.err = null; } catch (e) { this.err = this.say(e); } this.busy = false; if (E.ui.p === 'set') E.ui.draw();
+  }
+  // both copies side by side, when they are not the same company at the same moment
+  card(c, S) { const one = (t, n, l, v, at) => `<div class="sum"><h3>${t}</h3><p><b>${n}</b><br>Level ${l}, worth ${rs(v)}<br><span class="mut">Last played ${at ? new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'some time ago'}</span></p></div>`, esc = (x) => String(x).replace(/[&<>"]/g, ''); return `<h2>Two companies</h2><p>Which one do you want to carry on with? The other will be replaced.</p>${one('In your Google account', esc(c.name), c.level, c.value, c.at)}${S ? one('On this device', esc(S.name), S.l, S.eqv || 0, S.at) : ''}`; }
+}
+// ---------- a copy you keep yourself
+export async function backup(E) {
+  const name = `bharat-bazaar-${E.S.name.replace(/[^\w-]+/g, '-').slice(0, 24) || 'company'}.bazaar`, data = JSON.stringify({ game: 'bharat-bazaar', v: E.S.v, at: Date.now(), z: await E.zip(JSON.stringify(E.S)) }); if (app()) { app().saveFile(name, data); return true; } if (inClaude()) { const d = await window.claude.use('downloads'); if (d) { await d.save({ filename: name + '.json', data }); return true; } } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); return true;
+}
+export const restore = (E) => new Promise((ok, no) => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.bazaar,.json,application/json,application/octet-stream,*/*'; i.style.display = 'none'; i.onchange = async () => { try { const d = JSON.parse(await i.files[0].text()); if (d.game !== 'bharat-bazaar' || !d.z) throw new Error('bad'); ok(JSON.parse(await E.unzip(d.z))); } catch (e) { no(e); } i.remove(); }; document.body.append(i); i.click(); });

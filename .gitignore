@@ -2,3 +2,11 @@ node_modules/
 dist/
 test/out/
 .DS_Store
+android/app/src/main/assets/game/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+keystore.properties
