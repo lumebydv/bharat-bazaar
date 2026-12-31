@@ -60,7 +60,7 @@ export class Roads {
   }
   all(out, pull, t) { this.begin(out, pull, t); while (!this.step(50)); return this; }
   // the result in a few numbers: average speed, minutes lost by each vehicle, the worst places
-  sum() { let km = 0, tm = 0, fr = 0; for (const s of this.segs) { const v = this.vol[s.i]; km += v * s.L * .014; tm += v * this.time(s.i, v) / 60; fr += v * this.t0[s.i] / 60; } let jw = 0, tr = 0; this.xv.forEach((v, i) => { const w = this.wait(i, v); jw += v * w / 60; tr += v; }); void tr; this.speed = km / Math.max(1, tm + jw); this.lost = (tm + jw - fr) / Math.max(1, fr); this.kmh = km; this.worst = this.cross.map((q) => [q, this.xv[q.i] * this.wait(q.i, this.xv[q.i])]).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]); return this; }
+  sum() { let km = 0, tm = 0, fr = 0; for (const s of this.segs) { const v = this.vol[s.i]; km += v * s.L * .014; tm += v * this.time(s.i, v) / 60; fr += v * this.t0[s.i] / 60; } let jw = 0, tr = 0; this.xv.forEach((v, i) => { const w = this.wait(i, v); jw += v * w / 60; tr += v; }); void tr; this.speed = km / Math.max(1, tm + jw); this.lost = (tm + jw - fr) / Math.max(1, fr); this.kmh = km; this.worst = this.cross.map((q) => [q, this.xv[q.i] * (this.wait(q.i, this.xv[q.i]) - this.jt[q.i] * .85)]).sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]); return this; }
   // how full a stretch is at an hour of the day, from 0 to about 1.6, and how fast it moves
   full(i, h = 18) { return this.vol[i] * rush(h) / this.cap[i]; }
   kmph(i, h = 18) { const s = this.segs[i], v = this.vol[i] * rush(h); return s.L * .014 / (this.time(i, v) / 60); }

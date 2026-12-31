@@ -8,7 +8,7 @@ import { dateOf } from './world.js';
 const r3 = (x) => Math.round(x * 1000) / 1000, low = (F, a, R, lim) => { const l = F.L.filter((b) => a[b.k] < lim && b.pop > 60); return l.length ? { b: R.weigh(l, (b) => (lim - a[b.k] + .02) * b.pop).k } : null; }, up = (v, k, b, x) => { v[k][b] = r3(clamp(v[k][b] + x, .03, .97)); };
 const segs = (F, f) => F.D.segs.filter((s) => s.c >= 2 && s.c <= 5 && !s.up && s.L > 1.4 && f(s)), hrs = (x) => (x * 24).toFixed(x * 24 < 10 ? 1 : 0).replace('.0', '');
 const near = (F, l, k) => l.find((q) => Math.hypot(q.x - F.L[k].x, q.z - F.L[k].z) < 20);
-const nm = (g, F, q) => g.segName(F.D, q.s), later = (t) => ({ n: 'Not now', s: t || 'They will remember this for a few days', skip: 1, f: () => 'They leave without an answer.' });
+const nm = (g, F, q) => g.segName(F.D, q.s).replace(/^(Street|Lane) in/, (m) => `the ${m.toLowerCase()}`), later = (t) => ({ n: 'Not now', s: t || 'They will remember this for a few days', skip: 1, f: () => 'They leave without an answer.' });
 
 export const ASK = {
   pot: { t: 'Broken road', i: 'pot', first: 1, gap: 1, many: 3, w: (g, v) => 1 + g.potholes(v).length / 14, find: (g, v, F, c, R) => { const l = g.potholes(v).filter((p) => p.p > .4 && !v.q.some((q) => q.s === p.i)); return l.length ? { s: R.weigh(l, (p) => p.p * (30 + F.D.vol[p.i])).i } : null; },

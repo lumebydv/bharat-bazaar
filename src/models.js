@@ -8,7 +8,7 @@ import { CELL } from './signs.js';
 import { parked } from './cars.js';
 
 const C = new THREE.Color(), B = .23, F = .225, PLAIN = -1, PANE = -4, LAMP = -4.4; void ROWS;
-class Kit {
+export class Kit {
   constructor(seed) { this.p = []; this.n = []; this.c = []; this.w = []; this.tr = []; this.sm = []; this.sd = seed; this.R = rng(seed * 7 + 3); this.o = [0, 0, 0]; this.h = 0; }
   // everything put down inside f is turned by a and moved to x, z
   at(x, z, a, f) { const o = this.o, c = Math.cos(o[2]), s = Math.sin(o[2]); this.o = [o[0] + x * c + z * s, o[1] + z * c - x * s, o[2] + a]; f(this); this.o = o; return this; }

@@ -25,20 +25,29 @@ const TOURS = {
     { el: () => $('goal'), b: 'Lost? This card always has the next thing to do. Tap it and it takes you there.', next: 'Next', act: () => { E.ui.close(); E.home(0); } },
     { t: 'That is the whole game', b: 'Make, sell, build, and do it better than ninety rivals. Prices move, seasons turn, and the good corners get taken. The Guide has pictures of how it all fits together.', next: 'Start playing', alt: ['Open the guide', () => { E.ui.f.gt = 'start'; E.ui.go('guide'); }], act: () => { E.setSpeed(1); E.ui.clock(); } },
   ],
-  four: (E) => { const g = E.g, shop = E.S.b.find((b) => b.c === E.S.city && ['shop', 'rest'].includes(BLD[b.t].kind)), page = (n, o, set = {}) => () => { Object.assign(E.ui.f, set); if (E.ui.p !== n) E.ui.go(n, o || {}); else E.ui.draw(); }, L = [
-    { t: 'The city now thinks', b: 'People choose where to shop. Rivals plan ahead. The economy runs itself. Here is where to see it.', next: 'Show me', act: () => { E.ui.close(); E.home(0); } },
-    { el: () => q('#mc [data-a=layers]'), b: 'People on their way to work and to the shops fill real roads. Choose People on the move here to see where they go. Zoom in close and you can tap someone.', next: 'Next' }];
-    if (shop) L.push({ el: () => q('#page .why'), b: 'Every shop has a Customers page. The bars say what brings people in and what keeps them away. The map shows where they live.', next: 'Next', act: () => { E.ui.trail = []; E.ui.act('bld', { k: shop.id }); setTimeout(() => { E.ui.f.tab = 'folk'; E.ui.draw(); }, 60); } });
-    L.push({ el: () => q('#page .ln'), b: 'Five local firms run most shops here. They try moves in their heads before making them, and they learn how you react. Tap one later to see what it is thinking.', next: 'Next', act: () => { E.ui.close(); page('cos', { who: null }, { ct: 'five' })(); } },
-      { el: () => q('#page .nums'), b: 'Spending, inflation and the Reserve Bank’s rate, with what is due next. Loans and building cost more when the rate goes up.', next: 'Next', act: () => { E.ui.close(); page('news', null, { nt: 'eco' })(); } },
-      { t: 'The strategy room', b: 'Wherever you see “Test it in the strategy room”, the game plays the next two weeks many times over, with and without your plan, and shows you how often it pays.', next: 'Next', act: () => { E.ui.close(); E.home(0); } },
-      { el: () => $('gear'), b: 'Volumes, music, graphics and your saved companies are in here.', next: 'Finish' }); return L; },
+  five: (E) => [
+    { t: 'A city you can believe', b: `Walls, trees and streets are photographed, and lit by the sun of the hour. Move in close, then turn it.${HAND}`, next: 'Next', act: () => { E.ui.close(); E.home(0); } },
+    { el: () => q('#mc [data-a=sat]'), b: 'Look straight down, like a satellite picture with names. Tap it again to come back to the street.', next: 'Next' },
+    { el: () => q('#mc [data-a=bare]'), b: 'This clears everything off the screen, so you can just look.', next: 'Next' },
+    { el: () => q('#mc .bb'), b: 'Twelve new businesses sell their time: tea stall, salon, gym, coaching centre and more. They are under Services.', next: 'Next' },
+    { el: () => q('#co .hat'), b: 'Here is the other job. Tap it to take charge of the city: its roads, water, clinics and complaints. Tap again to be back at your company.', next: 'Finish' },
+  ],
+  mayor: (E) => { const v = () => E.g.mayor(); let n = 0; return [
+    { t: `${Math.round(E.g.facts().P / 1000)},000 neighbours`, b: 'You run the Nagar Nigam now: roads, water, street lights, clinics, and a treasury to pay for them. The orange pins are people who are waiting for you.', next: 'Let us begin', act: () => { E.setSpeed(0); E.ui.clock(); E.ui.close(); const c = E.S.city, x = v().q[0]; if (x) { const P = E.g.askPos(c, x); E.town.fly(P[0], P[1], 34, .5); } } },
+    { el: () => [...document.querySelectorAll('.pn:not(.wk)')].find((e) => { const r = e.getBoundingClientRect(); return r.width && r.left > 90 && r.right < innerWidth - 90 && r.top > 90 && r.bottom < innerHeight - 60; }), b: 'Tap this pin and hear what they want.', wait: () => E.ui.p === 'req', act: () => { n = v().st.fix; } },
+    { el: () => q('#page .opts'), b: 'Every answer costs money, time or goodwill. Choose one, and watch the street afterwards.', wait: () => E.ui.p !== 'req' || v().st.fix > n, act: () => { n = v().st.fix; } },
+    { el: () => q('#mc [data-a=layers]'), b: 'Colour the map by traffic, water, clean streets or approval. This is the evening traffic: green moves, red is stuck.', next: 'Next', act: () => { E.ui.close(); E.ui.setLayer('jam'); E.S.h = Math.floor(E.S.h / 24) * 24 + 18 > E.S.h ? E.S.h : E.S.h; const D = E.g.facts().D, w = D.worst[0]; E.town.fly(w.x, w.z, 70, .5); } },
+    { el: () => q('#page .picks'), b: 'This is one of the worst crossings. Choose a change, and it is tried on tonight’s traffic before you spend a rupee. Roads work the same way: tap any of them.', next: 'Next', act: () => { const w = E.g.facts().D.worst[0]; E.ui.trail = []; E.ui.act('jn', { k: w.i }); setTimeout(() => { const c = q('#page .picks'); if (c) c.scrollIntoView({ block: 'center' }); }, 250); } },
+    { el: () => $('goal'), b: 'Not sure what next? This card always knows, and it pays.', next: 'Next', act: () => { E.ui.close(); E.ui.setLayer(null); } },
+    { el: () => q('#co .hat'), b: 'You also own a small company: a farm and a shop. This button takes you from one job to the other.', next: 'Next' },
+    { t: 'The vote is in thirty days', b: 'People judge you by their own street: is there water, is it clean, did anyone answer. More than half of them must want you to stay.', next: 'Start work', act: () => { E.setSpeed(1); E.ui.clock(); } },
+  ]; },
   new: (E) => [
     { t: `${CITY[E.S.city].city}, for real`, b: `Every road${E.town.city.stations.length ? ', block and metro line' : ' and block'} is where it should be. Red edges mark your plots.${HAND}`, next: 'Next', act: () => { E.ui.close(); E.home(0); } },
     { t: 'Coloured plots are for sale', b: `The colour is the district. Shops want busy streets, factories want big roads, farms want good soil.${key}`, next: 'Next', act: () => { const T = E.town; T.fly(T.x, T.z, 60, .4); } },
     { el: () => q('#mc .bb'), b: 'Tap Build, choose a building, and the map shows the best places for it.', next: 'Next' },
     { el: () => q('#mc [data-a=layers]'), b: 'See the whole city by land price, footfall, soil or road access.', next: 'Next' },
-    { el: () => q('#mc .bb'), t: 'Homes, offices, hotels', b: 'There are sixteen new buildings to let, from a PG hostel to an IT park. You set the rent, tenants decide, and the money arrives every morning at eight.', next: 'Next' },
+    { el: () => q('#mc .bb'), t: 'Homes, offices, hotels', b: 'There are sixteen buildings to let, from a PG hostel to an IT park, and twelve small services. You set the rent, tenants decide, and the money arrives every morning at eight.', next: 'Next' },
     { plot: () => { const b = E.S.b.find((x) => x.c === E.S.city); return b && b.s; }, b: 'Open any building and look under Place: it lists what helps it and what hurts it there. Neighbours count, yours and your rivals’.', next: 'Next' },
     { el: () => $('city'), b: 'From level 10 you can open in a second city. Thirty are ready, each good at different things.', next: 'Finish' },
   ],
