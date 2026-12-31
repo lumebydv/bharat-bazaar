@@ -92,9 +92,45 @@ T('hospital', 'Hospital', 4, 14, 'hospital', 'Always needed. Costly to run well.
 T('mallr', 'Shopping mall', 5, 15, 'mallr', 'Forty-five shops, one food court. Draws people to the whole street.', 45, 'shop', 1935, { f: .22, m: .12, h: .1 }, { swing: 1.3 });
 T('itpark', 'IT park', 5, 16, 'itpark', 'Desks for software companies, by the hundred.', 250, 'desk', 350, { m: .16, a: .14, g: .06, h: .05 }, { swing: 1.3 });
 T('tower', 'High-rise society', 5, 17, 'tower', 'Two towers, a gym and a pool.', 60, 'flat', 1450, { g: .12, m: .16, q: .16, e: .06, s: .05 });
+// ---------- services: small businesses that sell their time. units are customers a day at level 1, rent is the ticket. People choose them as they choose shops
+const V = (id, n, tier, lvl, d, units, un, rent, want, o = {}) => T(id, n, tier, lvl, id, d, units, un, rent, want, { up: .4, serv: 1, ...o });
+V('tea', 'Tea stall', 1, 1, 'Cutting chai, bun maska and all the news of the street.', 620, 'glass', 18, { f: .2, j: .14, m: .06 }, { up: .36, calm: 1 });
+V('laundry', 'Dry cleaner', 1, 2, 'Shirts by the hundred, wedding suits by appointment.', 96, 'piece', 118, { h: .14, q: .04 });
+V('salon', 'Salon', 1, 3, 'Haircuts, threading and bridal make-up.', 58, 'customer', 215, { h: .14, f: .1 });
+V('garage', 'Workshop', 1, 4, 'Punctures, servicing and dents taken out.', 24, 'vehicle', 640, { a: .22, h: .08 }, { up: .45 });
+V('press', 'Print and copy shop', 1, 4, 'Projects, posters and passport photographs.', 260, 'order', 52, { j: .16, e: .12, f: .06 });
+V('bakery', 'Bakery café', 2, 6, 'Puffs in the morning, birthday cakes by evening.', 210, 'order', 118, { f: .14, h: .1, j: .06 }, { up: .48 });
+V('coach', 'Coaching centre', 2, 7, 'Entrance examinations, batches from six in the morning.', 260, 'pupil', 98, { h: .14, m: .12, e: .08 }, { up: .42, season: [1.1, 1.15, 1.2, 1.1, .8, .85, 1.1, 1.1, 1.05, 1, 1, 1.05] });
+V('gym', 'Gym', 2, 8, 'Weights, zumba and new-year promises.', 420, 'member', 62, { h: .16, j: .08, m: .04 }, { up: .36, season: [1.35, 1.2, 1.1, 1, .95, .92, .9, .92, .95, .95, .95, 1] });
+V('clinic', 'Diagnostic centre', 3, 10, 'Blood tests, scans and reports by six.', 105, 'patient', 440, { h: .16, a: .08, f: .04 }, { up: .46, calm: 1 });
+V('cold', 'Cold storage', 3, 10, 'Potatoes, apples and ice cream, kept at the right temperature.', 90, 'pallet', 470, { a: .28 }, { up: .38 });
+V('play', 'Game zone', 3, 11, 'Bowling, consoles and birthday parties.', 330, 'visitor', 150, { f: .18, h: .1, s: .06 }, { swing: 1.3 });
+V('cowork', 'Co-working floor', 3, 12, 'Desks by the day for people with laptops and no office.', 190, 'desk', 285, { m: .16, j: .12, f: .06 }, { swing: 1.2 });
+// ---------- what a Nagar Nigam builds for everyone. c: the city's share of the cost, day: what it costs to run, days: building time, r: how far it helps, in 14-metre units
+export const PUB = {}; const P = (id, n, look, l, c, days, day, r, e, d, o = {}) => { B(id, n, 'pub', 2, 999, look, d); PUB[id] = { id, n, l, c, days, day, r, e, d, ...o }; };
+P('toilet', 'Public toilet', 'toilet', 1, 260000, 2, 1400, 22, { clean: .16 }, 'Clean, lit and open all night. Streets nearby stay cleaner.');
+P('pubpark', 'Neighbourhood park', 'pubpark', 1, 620000, 3, 2200, 30, { green: .5 }, 'Swings, shade and somewhere to walk in the morning.');
+P('mohalla', 'Mohalla clinic', 'mohalla', 1, 780000, 3, 5200, 40, { care: .42 }, 'A doctor, simple tests and free medicines within walking distance.');
+P('vendor', 'Vendors market', 'vendor', 2, 540000, 2, 1500, 34, { vend: 90 }, 'Marked stalls for street vendors, so the road stays clear.');
+P('shelter', 'Night shelter', 'shelter', 2, 690000, 3, 3200, 60, { poor: 1 }, 'Beds, blankets and hot water for people who sleep outside.');
+P('overhead', 'Water tank', 'overhead', 2, 1450000, 5, 2600, 46, { water: .24 }, 'Stores water at night and pushes it to the last house in the lane.');
+P('mlp', 'Public parking', 'mlp', 3, 2600000, 6, 2100, 34, { park: 260 }, 'Takes parked cars off the road and earns fees.');
+P('gschool', 'Government school', 'gschool', 3, 2900000, 7, 12500, 46, { school: .5 }, 'Free classes and a hot midday meal.');
+P('police', 'Police station', 'police', 3, 2300000, 5, 9800, 62, { safe: .3 }, 'Patrols, a women’s help desk and quicker response.');
+P('swm', 'Compost and sorting plant', 'swm', 4, 3400000, 6, 7200, 999, { waste: .16 }, 'Turns kitchen waste into compost. Trucks make shorter trips everywhere.', { z: [2, 3] });
+P('gau', 'Cow shelter', 'gau', 4, 1250000, 4, 5200, 999, { cows: 1 }, 'Stray cattle get a home, and the roads get their lanes back.', { z: [3, 2] });
+P('library', 'Public library', 'library', 4, 2100000, 6, 5400, 52, { school: .22, joy: .12 }, 'Reading rooms full of exam students until ten at night.');
+P('hall', 'Community hall', 'hall', 4, 1900000, 5, 2400, 46, { joy: .3 }, 'Weddings and meetings at prices anyone can pay.');
+P('fire', 'Fire station', 'fire', 5, 3100000, 6, 10500, 95, { fire: 1 }, 'Two engines, eight minutes to any lane in reach.');
+P('busdep', 'Bus terminal', 'busdep', 5, 5200000, 8, 21000, 999, { bus: 1 }, 'City buses. Every bus lane you mark makes them quicker and fuller.');
+P('iti', 'Skill centre', 'iti', 6, 3600000, 7, 9800, 80, { school: .2, jobs: 1 }, 'Electricians, nurses and mechanics, trained in six months.');
+P('ground', 'Sports ground', 'ground', 6, 2700000, 5, 4600, 60, { green: .25, joy: .4 }, 'Cricket, kabaddi and a running track under lights.');
+P('stp', 'Water recycling plant', 'stp', 7, 7800000, 9, 12500, 999, { recycle: .16 }, 'Cleans waste water for parks and building sites, which frees drinking water for homes.', { z: [2, 3] });
+P('ghosp', 'District hospital', 'ghosp', 8, 14500000, 12, 46000, 105, { care: .75 }, 'Emergency ward, maternity and two hundred beds.');
+P('nigam', 'Nagar Nigam headquarters', 'nigam', 9, 9600000, 10, 9000, 999, { staff: .06 }, 'Every department under one dome. Everything runs a little better.');
 export const WANT = { f: 'footfall', a: 'main roads', g: 'greenery', m: 'a metro station', h: 'homes nearby', j: 'offices nearby', s: 'shops nearby', e: 'a school nearby', q: 'peace and quiet' };
 // how a building affects the ones around it
-export const SMOKE = { power: 3, chem: 3, refinery: 3, kiln: 2.5, metal: 2.5, mine: 2.2, deep: 2.2, oilfield: 2, shoes: 1.6, dairy: 1.2, contract: 1.2, sugar: 1.2, parts: 1, auto: 1, truck: 1, timber: .8, textile: .8, food: .5, flour: .5, godown: .6, drinks: .5, creamery: .5, garment: .4, home: .8 };
-export const HOMES = { pg: 1, flats: 1.2, villas: .6, tower: 2.2 }, JOBS = { offices: 1.4, itpark: 2.4, hospital: .8, mallr: .8, soft: .8, bank: .5, export: .5, labT: .5, labS: .5, hotel: .5 }, DRAW = { mallr: 1.6, cinema: 1.2, hotel: .5, market: .6, parking: .5, ev: .3, banquet: .3 };
+export const SMOKE = { power: 3, chem: 3, refinery: 3, kiln: 2.5, metal: 2.5, mine: 2.2, deep: 2.2, oilfield: 2, shoes: 1.6, dairy: 1.2, contract: 1.2, sugar: 1.2, parts: 1, auto: 1, truck: 1, timber: .8, textile: .8, food: .5, flour: .5, godown: .6, drinks: .5, creamery: .5, garment: .4, home: .8, garage: .3, cold: .2, swm: 1.3, stp: .9, gau: .6, busdep: .5 };
+export const HOMES = { pg: 1, flats: 1.2, villas: .6, tower: 2.2 }, JOBS = { offices: 1.4, itpark: 2.4, hospital: .8, mallr: .8, coach: .25, cowork: .8, clinic: .3, soft: .8, bank: .5, export: .5, labT: .5, labS: .5, hotel: .5 }, DRAW = { mallr: 1.6, cinema: 1.2, play: .5, bakery: .25, tea: .15, coach: .4, gym: .2, vendor: .7, pubpark: .5, ground: .6, busdep: 1, library: .3, hall: .3, mlp: .4, ghosp: .5, hotel: .5, market: .6, parking: .5, ev: .3, banquet: .3 };
 // building names inside a sentence
 export const lname = (t) => /^[A-Z]{2}/.test(BLD[t].n) ? BLD[t].n : BLD[t].n.toLowerCase();
