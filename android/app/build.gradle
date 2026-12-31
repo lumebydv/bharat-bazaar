@@ -1,0 +1,58 @@
+import groovy.json.JsonSlurper
+
+plugins { id 'com.android.application' }
+
+// one version number for the whole game, in ../package.json
+def ver = new JsonSlurper().parse(rootProject.file('../package.json')).version as String
+def (a, b, c) = ver.tokenize('.').collect { it as int }
+
+// The signing key is never in this repository. Put its details in android/keystore.properties, or in the environment.
+// Without them the release build is signed with this computer's debug key: fine for trying out, not for sharing updates.
+def key = new Properties()
+def keyFile = rootProject.file('keystore.properties')
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+def keyOf = { String n, String env -> key.getProperty(n) ?: System.getenv(env) }
+
+android {
+    namespace 'app.bharatbazaar.game'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.bharatbazaar.game'
+        minSdk 26
+        targetSdk 36
+        versionCode a * 10000 + b * 100 + c
+        versionName ver
+    }
+    signingConfigs {
+        if (keyOf('storeFile', 'BAZAAR_KEY_FILE')) {
+            maker {
+                storeFile file(keyOf('storeFile', 'BAZAAR_KEY_FILE'))
+                storePassword keyOf('storePassword', 'BAZAAR_KEY_PASSWORD')
+                keyAlias keyOf('keyAlias', 'BAZAAR_KEY_ALIAS') ?: 'bazaar'
+                keyPassword keyOf('keyPassword', 'BAZAAR_KEY_PASSWORD') ?: keyOf('storePassword', 'BAZAAR_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.findByName('maker') ?: signingConfigs.debug
+        }
+    }
+    androidResources { localeFilters += ['en'] }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable' }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'com.google.android.gms:play-services-auth:21.5.1'
+}
+
+// the game itself is built from ../src by "npm run app"
+tasks.register('checkGame') { doLast { if (!file('src/main/assets/game/index.html').exists()) throw new GradleException('Run "npm run app" in the main folder first: it puts the game inside the app.') } }
+preBuild.dependsOn checkGame

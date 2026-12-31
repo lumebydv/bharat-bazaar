@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Bharat Bazaar</string>
+    <string name="webview_old">This game needs a newer Android System WebView. Update it in the Play Store, then open the game again.</string>
+    <string name="saved">Saved a copy of your company.</string>
+    <string name="not_saved">Could not save the file there. Try another folder.</string>
+    <string name="no_app">No app on this device can do that.</string>
+</resources>

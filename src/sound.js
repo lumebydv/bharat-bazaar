@@ -18,7 +18,7 @@ export class Sound {
     this.music = new Music(this); this.apply();
   }
   // the settings, turned into gains. A volume slider feels even when loudness follows its square
-  apply() { if (!this.ctx) return; const t = this.ctx.currentTime, p = this.prefs, v = (x) => clamp(x) ** 2, set = (g, x, k = .06) => g.gain.setTargetAtTime(x, t, k); set(this.master, v(p.vol) * 1.5); set(this.sfx, p.sound ? v(p.sfx) * 1.2 : 0); set(this.mus, p.music ? v(p.mus) * .95 : 0, .4); const a = p.city && this.sc.on; set(this.amb, a ? v(p.amb) * .8 : 0, .8); if (a && !this.street) this.streets(); if (this.music) this.music.on(p.music && p.vol > 0); }
+  apply() { if (!this.ctx) return; const t = this.ctx.currentTime, p = this.prefs, v = (x) => clamp(x) ** 2, set = (g, x, k = .06) => g.gain.setTargetAtTime(x, t, k); set(this.master, v(p.vol) * 1.5); set(this.sfx, p.sound ? v(p.sfx) * 1.2 : 0); set(this.mus, p.music ? v(p.mus) * 3 : 0, .4); const a = p.city && this.sc.on; set(this.amb, a ? v(p.amb) * .8 : 0, .8); if (a && !this.street) this.streets(); if (this.music) this.music.on(p.music && p.vol > 0); }
   pause(on) { this.hush = on; if (this.ctx) on ? this.ctx.suspend() : this.ctx.resume(); }
   ok() { return this.ctx && this.ctx.state === 'running' && this.prefs.sound && this.prefs.vol > 0; }
   // the same sound twice in a blink is once too many
@@ -35,9 +35,9 @@ export class Sound {
   }
   note(d) { return SA + PENTA[((d % 5) + 5) % 5] + 12 * Math.floor(d / 5); }
   // ---------- effects
-  tap() { if (!this.gate('tap', 40)) return; this.hiss(.007, { f: 3600, q: 1.6, g: .13 }); this.tone(1180, .03, { g: .045, to: 820 }); }
-  open() { if (!this.gate('open', 90)) return; this.hiss(.09, { f: 900, to: 2600, q: .7, g: .05, a: .02 }); this.tone(520, .07, { g: .035, to: 700 }); }
-  tick() { if (!this.gate('tick', 28)) return; this.hiss(.004, { f: 5200, q: 3, g: .1 }); }
+  tap() { if (!this.gate('tap', 40)) return; this.hiss(.008, { f: 3600, q: 1.4, g: .16 }); this.tone(1180, .035, { g: .055, to: 800 }); }
+  open() { if (!this.gate('open', 90)) return; this.hiss(.1, { f: 900, to: 2600, q: .7, g: .09, a: .02 }); this.tone(520, .08, { g: .06, to: 700 }); }
+  tick() { if (!this.gate('tick', 28)) return; this.hiss(.008, { f: 4800, q: 2, g: .15 }); }
   flip(on) { if (!this.gate('flip', 40)) return; this.tone(on ? 620 : 520, .05, { g: .09, to: on ? 930 : 380 }); this.hiss(.006, { f: 3000, q: 2, g: .12 }); }
   plop(k = 1) { if (!this.gate('plop', 50)) return; this.tone(330 * k, .09, { g: .22, to: 860 * k, wet: .2 }); this.hiss(.05, { f: 1700, to: 800, q: .7, g: .07 }); }
   // work begins: a scoop of grain poured out

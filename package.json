@@ -6,7 +6,9 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "node build.mjs --serve",
-    "test": "npm run build && node test/engine.mjs"
+    "app": "node build.mjs --app",
+    "apk": "npm run app && cd android && gradle assembleRelease",
+    "test": "npm run build && node test/names.mjs && node test/engine.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"
