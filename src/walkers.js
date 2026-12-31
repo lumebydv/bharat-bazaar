@@ -1,13 +1,14 @@
 // People on the street. Each one is on the way from home to the shop they chose, along the same roads the model uses.
 import * as THREE from 'three';
 import { paint, merge } from './kit.js';
+import { real } from './photo.js';
 
 const SHIRT = ['#c8452f', '#2f6fb5', '#e0a92e', '#3f8f5b', '#8a4f9e', '#f1ede2', '#d9708a', '#3b4657', '#e67e35', '#5aa7a0'], D = new THREE.Object3D(), C = new THREE.Color();
 const smooth = (p) => { for (let k = 0; k < 2; k++) { const o = [p[0]]; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } o.push(p[p.length - 1]); p = o; } return p; };
 export class Walkers {
   constructor(scene) {
     this.max = 110; this.n = 0; this.w = []; const body = merge([paint(new THREE.CapsuleGeometry(.036, .075, 3, 7).translate(0, .125, 0), '#ffffff'), paint(new THREE.CylinderGeometry(.026, .03, .085, 6).translate(0, .045, 0), '#4a4f5c')]), head = merge([paint(new THREE.SphereGeometry(.03, 8, 6).translate(0, .235, 0), '#b9835a'), paint(new THREE.SphereGeometry(.032, 8, 5, 0, 6.3, 0, 1.6).translate(0, .24, -.004), '#1f1a1c')]);
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }); this.B = new THREE.InstancedMesh(body, m, this.max); this.H = new THREE.InstancedMesh(head, m, this.max); for (const I of [this.B, this.H]) { I.frustumCulled = false; I.castShadow = false; I.count = 0; scene.add(I); } for (let i = 0; i < this.max; i++) this.B.setColorAt(i, C.set(SHIRT[i % SHIRT.length]));
+    const m = real(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), { key: 'folk', color: '' }); this.B = new THREE.InstancedMesh(body, m, this.max); this.H = new THREE.InstancedMesh(head, m, this.max); for (const I of [this.B, this.H]) { I.frustumCulled = false; I.castShadow = false; I.count = 0; scene.add(I); } for (let i = 0; i < this.max; i++) this.B.setColorAt(i, C.set(SHIRT[i % SHIRT.length]));
   }
   clear() { this.w = []; this.B.count = this.H.count = 0; this.g = null; }
   // what the engine knows: shops near the camera and who is walking to them

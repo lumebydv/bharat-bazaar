@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { clamp, damp } from './core.js';
+import { film } from './photo.js';
 
 const col = new THREE.Color();
 export const paint = (g, c) => { col.set(c); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
@@ -59,7 +60,7 @@ export class FX {
 export const GFX = { low: { dpr: 1, shadow: 0, life: .3, fps: 30 }, medium: { dpr: 1.35, shadow: 1, life: .6, fps: 60 }, high: { dpr: 2, shadow: 2, life: 1, fps: 60 }, ultra: { dpr: 3, shadow: 3, life: 1.6, fps: 120 }, auto: { dpr: 1.75, shadow: 2, life: 1, fps: 60 } };
 export class Gfx {
   constructor(canvas, prefs) {
-    this.prefs = prefs; const gl = this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.autoClear = false;
+    this.prefs = prefs; const gl = this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); film(); gl.toneMapping = THREE.CustomToneMapping; gl.toneMappingExposure = 1; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.autoClear = false;
     const pm = new THREE.PMREMGenerator(gl); this.env = pm.fromScene(new RoomEnvironment(), .03).texture; this.bg = new THREE.Scene(); this.fg = new THREE.Scene(); this.bg.environment = this.fg.environment = this.env; this.bg.environmentIntensity = .35; this.fg.environmentIntensity = .3; this.cam = new THREE.PerspectiveCamera(36, 1, .1, 90);
     this.scale = 1; this.ft = 16; this.resize(); addEventListener('resize', () => this.resize());
   }
